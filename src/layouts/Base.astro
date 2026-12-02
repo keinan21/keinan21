@@ -119,6 +119,10 @@ const structuredDataJson = JSON.stringify(structuredData).replace(/</g, '\\u003c
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
+    {/* Search Console. The HTML-file method lives in public/, but Workers
+        static assets answer /<file>.html with a 307 to the extensionless
+        path, so the meta tag is the method that cannot be redirected. */}
+    <meta name="google-site-verification" content="googlef0736e06134d87a1" />
     <link rel="canonical" href={canonical} />
     <ClientRouter />
     {
