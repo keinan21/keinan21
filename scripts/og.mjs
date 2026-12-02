@@ -10,7 +10,8 @@
  * type metrics are asserted after load, so a font that silently falls back
  * fails the build instead of shipping a Georgia name card.
  *
- * Deterministic: fixed viewport, fixed strings, no network, no timers.
+ * Deterministic: fixed viewport, fixed strings, no network; two runs produce
+ * byte-identical files.
  * Run: node scripts/og.mjs
  */
 import { spawn } from 'node:child_process';
@@ -27,7 +28,7 @@ const OUT = join(ROOT, 'public');
 const PAPER = '#f2f2ec';
 const INK = '#0e0e12';
 const INK_2 = '#2a2a30';
-const MUTED = '#5a5a62';
+const MUTED = '#62625c'; // src/styles/tokens.css --muted
 const RULE = '#d5d5cc'; // src/styles/tokens.css --rule
 const SIGNAL = '#b11226';
 
@@ -48,14 +49,14 @@ const TYPE = {
  * Chrome (Instrument Serif: asc .993/desc .311 em; Departure Mono: 1/0.273).
  * The numbers below are the resolved layout, not guesses. */
 const LAYOUT = {
-  markTop: 80,
+  markTop: 74,
   markSize: { w: 60, h: 50 }, // the favicon's ink box (48x40) at 1.25: 5px pixels
-  metaTop: 94, // baseline 113, cap centre 105 = the mark's optical centre
-  ruleTop: 168,
-  name1Top: 188, // baseline 309, ascender ink 202
-  name2Top: 317.6, // baseline 438.6, 0.9 line
-  roleTop: 472.5, // baseline 491.5, ink 475.5
-  ledeTop: 520, // baseline 550.5, ink 523.5-558.5
+  metaTop: 88, // baseline 107, cap centre 99 = the mark's optical centre
+  ruleTop: 162,
+  name1Top: 182, // baseline 303, ascender ink 195
+  name2Top: 311.6, // baseline 432.6, 0.9 line
+  roleTop: 466.5, // baseline 485.5, ink 470-489
+  ledeTop: 514, // baseline 544.5, ink 516-550
 };
 
 const COPY = {
@@ -138,11 +139,14 @@ const page = (copy) => `<!doctype html>
     height: 1px; background: var(--rule);
   }
   .name {
-    position: absolute; margin: 0; white-space: nowrap;
+    margin: 0; color: var(--ink);
     font-family: 'Instrument Serif', serif; font-style: italic;
     font-size: ${TYPE.name}px; font-weight: 400; line-height: 1;
-    letter-spacing: 0; color: var(--ink);
+    letter-spacing: 0;
   }
+  .name span { position: absolute; white-space: nowrap; }
+  /* The italic M overhangs its origin by 7px; shift line one so both lines
+   * start on the same optical edge. */
   .name-1 { left: ${PAD + 7}px; top: ${LAYOUT.name1Top}px; }
   .name-2 { left: ${PAD}px; top: ${LAYOUT.name2Top}px; }
   .role {
@@ -179,8 +183,10 @@ const page = (copy) => `<!doctype html>
     </svg>
     <p class="meta">${copy.meta}</p>
     <div class="rule"></div>
-    <h1 class="name name-1">${copy.name[0]}</h1>
-    <p class="name name-2">${copy.name[1]}</p>
+    <h1 class="name">
+      <span class="name-1">${copy.name[0]}</span>
+      <span class="name-2">${copy.name[1]}</span>
+    </h1>
     <p class="role">${copy.role}</p>
     <p class="lede">${copy.lede}</p>
   </div>
@@ -299,7 +305,6 @@ async function render(copy) {
     });
 
     const info = probe.result?.result?.value;
-    if (process.env.OG_DEBUG) console.log(JSON.stringify(info, null, 1));
     if (!info) throw new Error('probe failed: ' + JSON.stringify(probe.result));
     assertCard(copy, info);
 
@@ -348,12 +353,6 @@ async function main() {
     const { png, info } = await render(copy);
     const file = join(OUT, key === 'id' ? 'og.png' : `og-${key}.png`);
 
-    const card = sharp(png)
-      .flatten({ background: PAPER })
-      .toColourspace('srgb')
-      .removeAlpha();
-    const meta = await card.metadata();
-
     await sharp(png)
       .flatten({ background: PAPER })
       .toColourspace('srgb')
@@ -372,8 +371,6 @@ async function main() {
       size,
       nameWidth: info.nameWidth,
       boxes: info.boxes,
-      alpha: out.hasAlpha,
-      srcHasAlpha: meta.hasAlpha,
     });
   }
 
