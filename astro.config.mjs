@@ -4,11 +4,11 @@ import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
-// `SITE_URL` is set per environment (Cloudflare Pages sets nothing by default);
-// the fallback is the production host so canonical, hreflang, og:image and the
-// sitemap never point at an origin that does not resolve.
+// `SITE_URL` overrides the origin for a future custom domain; the fallback is
+// the host the site is actually served from, so canonical, hreflang, og:image
+// and the sitemap never point at an origin that does not resolve.
 export default defineConfig({
-  site: process.env.SITE_URL ?? 'https://keinan-portfolio.pages.dev',
+  site: process.env.SITE_URL ?? 'https://keinan-portfolio.yusufgamesintara.workers.dev',
   integrations: [
     react(),
     sitemap({
