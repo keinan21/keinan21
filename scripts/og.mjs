@@ -48,8 +48,9 @@ const TYPE = {
  * Chrome (Instrument Serif: asc .993/desc .311 em; Departure Mono: 1/0.273).
  * The numbers below are the resolved layout, not guesses. */
 const LAYOUT = {
-  markTop: 72,
-  metaTop: 93, // baseline 112, cap centre 104 = the mark's optical centre
+  markTop: 80,
+  markSize: { w: 60, h: 50 }, // the favicon's ink box (48x40) at 1.25: 5px pixels
+  metaTop: 94, // baseline 113, cap centre 105 = the mark's optical centre
   ruleTop: 168,
   name1Top: 188, // baseline 309, ascender ink 202
   name2Top: 317.6, // baseline 438.6, 0.9 line
@@ -160,7 +161,7 @@ const page = (copy) => `<!doctype html>
 </head>
 <body>
   <div class="card">
-    <svg class="mark" viewBox="0 0 64 64" width="64" height="64"
+    <svg class="mark" viewBox="8 12 48 40" width="${LAYOUT.markSize.w}" height="${LAYOUT.markSize.h}"
          shape-rendering="crispEdges" aria-hidden="true">
       <g fill="${INK}">
         <rect x="8" y="12" width="12" height="4"/>

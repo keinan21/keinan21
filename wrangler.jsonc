@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "keinan-portfolio",
+  "compatibility_date": "2026-12-02",
+
+  // The site is fully pre-rendered, so there is no `main`: Cloudflare only
+  // serves the contents of ./dist. `bun run build` writes it before deploy.
+  "assets": {
+    "directory": "./dist"
+  }
+}

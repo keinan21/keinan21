@@ -1,7 +1,8 @@
 {
-  "name": "agreeable-ascension",
+  "name": "keinan-portfolio",
   "type": "module",
   "version": "0.0.1",
+  "packageManager": "bun@1.3.11",
   "engines": {
     "node": ">=22.12.0"
   },
@@ -9,6 +10,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "deploy": "wrangler deploy",
+    "cf-preview": "wrangler preview",
     "astro": "astro",
     "translate": "node scripts/translate.mjs",
     "icons": "node scripts/tool-icons.mjs && node scripts/section-icons.mjs"
@@ -30,6 +33,7 @@
     "@astrojs/react": "^7.0.0",
     "@tailwindcss/vite": "^4.3.3",
     "pixelarticons": "2.4.2",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.3",
+    "wrangler": "^4.170.0"
   }
 }
