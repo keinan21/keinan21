@@ -73,7 +73,6 @@ const year = new Date().getFullYear();
     <link rel="alternate icon" href="/favicon.ico" type="image/x-icon" sizes="16x16 32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <meta name="theme-color" content="#f2f2ec" />
-    <link rel="preload" href="/fonts/advine-pixel.otf" as="font" type="font/otf" crossorigin />
     <link
       rel="preload"
       href="/fonts/departure-mono-regular.woff2"
@@ -84,6 +83,13 @@ const year = new Date().getFullYear();
     <link
       rel="preload"
       href="/fonts/instrument-serif-regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/instrument-serif-italic.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -206,8 +212,9 @@ const year = new Date().getFullYear();
     </footer>
 
     <script>
-      // Three behaviours: remember the chosen language, land on #hash targets,
-      // and reveal each section once. A page swap re-runs them.
+      // Four behaviours: remember the chosen language, land on #hash targets,
+      // reveal each section once, and pixelate the hero name. A page swap re-runs them.
+      import { initPixelName } from '../scripts/pixel-name';
 
       // Keep the remembered language in sync with what the visitor picks.
       document.addEventListener('click', (event) => {
@@ -260,6 +267,7 @@ const year = new Date().getFullYear();
       const boot = () => {
         initHash();
         initReveal();
+        initPixelName();
       };
 
       // astro:page-load covers client-side navigations; the readyState check covers the

@@ -92,9 +92,9 @@ export const ui = {
     nav: {
       menu: 'Menu',
       close: 'close',
-      home: 'home',
+      home: 'Home',
       work: 'work',
-      writing: 'notes',
+      writing: 'Notes',
       contact: 'Contact',
       homeSections: 'on the home page',
     },

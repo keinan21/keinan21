@@ -51,13 +51,11 @@ p {
   text-wrap: pretty;
 }
 
-/* The display face: letters only, uppercase, line-height at 1.04 so caps
- * cannot collide when the name wraps at 360. Departure Mono is the fallback. */
+/* The display face: Instrument Serif, set solid so the index title and the
+ * hero name share one scale. The hero adds the italic and the pixel canvas. */
 .display {
   font-family: var(--font-display);
   font-weight: var(--display-weight);
-  text-transform: uppercase;
-  letter-spacing: var(--display-tracking);
   line-height: 1.04;
   font-synthesis: none;
   font-variant-ligatures: none;

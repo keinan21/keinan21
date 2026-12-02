@@ -2,19 +2,6 @@
  * top of home.css; faces, colour and scale are declared here and nowhere else. */
 
 /* ---------- faces ---------- */
-/* Advine Pixel carries the name and the section heads. It is a letters-only
- * build (A-Z, a-z, 55 glyphs): no digits, no punctuation, no CJK. Any head
- * that needs more than letters is set in Departure Mono instead, and Departure
- * Mono is the declared fallback so a stray glyph can never render as tofu.
- * Licence: public/fonts/ADVINE-LICENSE.txt */
-@font-face {
-  font-family: 'Advine Pixel';
-  src: url('/fonts/advine-pixel.otf') format('opentype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 /* Departure Mono, SIL OFL 1.1: labels, dates, years, numbers, nav and code. Licence: public/fonts/DEPARTURE-MONO-OFL.txt */
 @font-face {
   font-family: 'Departure Mono';
@@ -68,12 +55,11 @@
   --focus: #b11226;
 
   /* ---------- faces: display, prose, mono ---------- */
-  --font-display: 'Advine Pixel', 'Departure Mono', ui-monospace, monospace;
+  --font-display: 'Instrument Serif', ui-serif, Georgia, serif;
   --font-body: 'Instrument Serif', ui-serif, Georgia, serif;
   --font-mono: 'Departure Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --font-outlier: var(--font-mono);
   --display-weight: 400;
-  --display-tracking: 0.12em;
 
   /* ---------- type scale, a 16px body in a 560px column ---------- */
   --text-2xs: 0.6875rem;
@@ -84,6 +70,7 @@
   --text-lg: 1.0625rem;
   --text-xl: 1.375rem;
   --text-2xl: 1.75rem;
+  --text-hero: 2.5rem;
   --text-title: 1.125rem;
   --text-section: clamp(1.375rem, 1.2vw + 1rem, 1.5rem);
   --text-display: clamp(7rem, 13vw, 9rem);

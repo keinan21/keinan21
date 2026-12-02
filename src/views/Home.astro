@@ -60,7 +60,10 @@ const count = (n: number) => String(n).padStart(2, '0');
           loading="eager"
         />
         <div class="hero__id">
-          <h1 class="hero__name" id="hero-name">{profile.name}</h1>
+          <h1 class="hero__name" id="hero-name">
+            <span class="hero__name-text">{profile.name}</span>
+            <canvas class="hero__name-canvas" aria-hidden="true"></canvas>
+          </h1>
           <p class="hero__role">{profile.title[lang]}</p>
         </div>
       </div>
