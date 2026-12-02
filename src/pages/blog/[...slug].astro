@@ -1,0 +1,21 @@
+---
+import BlogPost from '../../views/BlogPost.astro';
+import { getCollection } from 'astro:content';
+import { isVisible, slugOf } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', (entry) => entry.data.lang === 'id' && isVisible(entry));
+  const translated = new Set(
+    (await getCollection('blog', (entry) => entry.data.lang === 'en' && isVisible(entry))).map(slugOf),
+  );
+
+  return posts.map((post) => ({
+    params: { slug: slugOf(post) },
+    props: { post, hasTranslation: translated.has(slugOf(post)) },
+  }));
+}
+
+const { post, hasTranslation } = Astro.props;
+---
+
+<BlogPost post={post} lang="id" hasTranslation={hasTranslation} />

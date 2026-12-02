@@ -1,0 +1,268 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import {
+  profile,
+  projects,
+  experience,
+  education,
+  awards,
+  skills,
+  formatDate,
+} from '../data/cv';
+import { localizePath, ui, type Lang } from '../i18n';
+import { isVisible, postPath } from '../lib/posts';
+import iconData from '../data/tool-icons.json';
+import sectionIcons from '../data/section-icons.json';
+import SectionHead from '../components/SectionHead.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const icons = iconData as Record<string, { icon: string; monogram: string; d: string }>;
+
+const posts = (await getCollection('blog', (entry) => entry.data.lang === lang && isVisible(entry)))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+
+const firstSentence = (text: string) => text.split(/(?<=\.)\s/)[0] ?? text;
+
+// The summary arrives as one block. Split it at sentence ends, never rewrite
+// it, and hold each paragraph to two sentences and the hero to three.
+const summaryParagraphs = (() => {
+  const sentences = profile.summary[lang]
+    .split(/(?<=[.!?])\s+/)
+    .map((sentence) => sentence.trim())
+    .filter(Boolean);
+  const paragraphs: string[] = [];
+  for (let i = 0; i < sentences.length; i += 2) {
+    paragraphs.push(sentences.slice(i, i + 2).join(' '));
+  }
+  return paragraphs.slice(0, 3);
+})();
+
+const count = (n: number) => String(n).padStart(2, '0');
+---
+
+<Base description={t.meta.description}>
+  <section class="hero" aria-labelledby="hero-name">
+    <div class="shell">
+      <div class="hero__intro">
+        <img
+          class="hero__avatar"
+          src="/images/about-me.png"
+          alt={t.home.portraitAlt}
+          width="470"
+          height="470"
+          loading="eager"
+        />
+        <div class="hero__id">
+          <h1 class="hero__name" id="hero-name">{profile.name}</h1>
+          <p class="hero__role">{profile.title[lang]}</p>
+        </div>
+      </div>
+
+      <div class="hero__copy">
+        {summaryParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="work" data-reveal>
+    <div class="shell">
+      <SectionHead label={t.home.work} count={count(projects.length)} icon="work" />
+
+      <ol class="rows rows--work">
+        {
+          projects.map((project) => (
+            <li class="row">
+              <div class="row__body">
+                <div class="row__head">
+                  <h3 class="row__title">
+                    <a
+                      class="u"
+                      href={project.link ?? project.repo ?? '#'}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {project.name}
+                    </a>
+                  </h3>
+                  <span class="row__links mono">
+                    {project.link && (
+                      <a href={project.link} target="_blank" rel="noreferrer">
+                        <svg class="link__icon" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d={sectionIcons.external.d} />
+                        </svg>
+                        live
+                      </a>
+                    )}
+                    {project.repo && (
+                      <a href={project.repo} target="_blank" rel="noreferrer">
+                        <svg class="link__icon" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d={sectionIcons.external.d} />
+                        </svg>
+                        code
+                      </a>
+                    )}
+                  </span>
+                </div>
+                <p class="row__desc">{project.tagline[lang]}</p>
+                <p class="row__stack mono">{project.stack.join(' · ')}</p>
+              </div>
+              <time class="row__meta mono" datetime={project.year}>{project.year ?? '—'}</time>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="experience" data-reveal>
+    <div class="shell">
+      <SectionHead
+        label={t.home.experience}
+        count={count(experience.length + education.length)}
+        icon="experience"
+      />
+
+      {
+        experience.length === 0 ? (
+          <p class="aside-note">{t.home.experienceNote}</p>
+        ) : (
+          <div class="rows rows--life">
+            {experience.map((entry) => (
+              <article class="row">
+                <div class="row__body">
+                  <h3 class="row__title">{entry.role[lang]}</h3>
+                  <p class="row__org">{entry.org[lang]}</p>
+                  {entry.detail && <p class="row__desc">{firstSentence(entry.detail[lang])}</p>}
+                </div>
+                <time class="row__meta mono">{entry.period[lang]}</time>
+              </article>
+            ))}
+          </div>
+        )
+      }
+
+      <h3 class="subhead mono">
+        <svg class="subhead__icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d={sectionIcons.education.d} />
+        </svg>
+        {t.home.education}
+      </h3>
+
+      <div class="rows rows--life">
+        {
+          education.map((item) => (
+            <article class="row">
+              <div class="row__body">
+                <h3 class="row__title">{item.degree[lang]}</h3>
+                <p class="row__org">{item.school}</p>
+                {item.detail && <p class="row__desc">{firstSentence(item.detail[lang])}</p>}
+              </div>
+              <time class="row__meta mono">{item.period[lang]}</time>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="toolkit-heading" data-reveal>
+    <div class="shell">
+      <SectionHead
+        label={t.home.toolkit}
+        count={count(skills.reduce((total, group) => total + group.items.length, 0))}
+        icon="toolkit"
+        id="toolkit-heading"
+      />
+
+      <div class="kit">
+        {
+          skills.map((group) => (
+            <div class="kit__group">
+              <h3 class="kit__label mono">{group.label[lang]}</h3>
+              <ul class="kit__list">
+                {group.items.map((item) => {
+                  const meta = icons[item];
+                  return (
+                    <li class="tool" tabindex="0">
+                      {meta ? (
+                        <svg class="tool__glyph" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d={meta.d} />
+                        </svg>
+                      ) : (
+                        <span class="tool__mono mono" aria-hidden="true">
+                          {item.slice(0, 2).toUpperCase()}
+                        </span>
+                      )}
+                      <span class="tool__name mono">{item}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="awards" data-reveal>
+    <div class="shell">
+      <SectionHead label={t.home.awards} count={count(awards.length)} icon="awards" />
+
+      <ul class="rows rows--tight">
+        {
+          awards.map((award) => (
+            <li class="row">
+              <div class="row__body">
+                <h3 class="row__title">{award.title[lang]}</h3>
+                <p class="row__org">{award.org}</p>
+              </div>
+              <time class="row__meta mono">{award.period[lang]}</time>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="writing" data-reveal>
+    <div class="shell">
+      <SectionHead label={t.home.writing} count={count(posts.length)} icon="notes" />
+
+      {
+        posts.length === 0 ? (
+          <p class="aside-note">{t.home.emptyWriting}</p>
+        ) : (
+          <ul class="rows rows--tight">
+            {posts.map((post) => (
+              <li class="row">
+                <time class="row__meta mono" datetime={post.data.pubDate.toISOString()}>
+                  {formatDate(post.data.pubDate, lang)}
+                </time>
+                <div class="row__body">
+                  <h3 class="row__title">
+                    <a class="u" href={postPath(post, lang)}>
+                      {post.data.title}
+                    </a>
+                  </h3>
+                  <p class="row__desc">{post.data.description}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+
+      <p class="row__more mono">
+        <a class="u" href={localizePath('/blog', lang)}>{t.home.allWriting} ↗</a>
+      </p>
+    </div>
+  </section>
+</Base>

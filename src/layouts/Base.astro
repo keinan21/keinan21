@@ -1,0 +1,275 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/global.css';
+import '../styles/home.css';
+import { ClientRouter } from 'astro:transitions';
+import { profile } from '../data/cv';
+import { alternateLang, getLangFromUrl, localizePath, stripLang, ui, type Lang } from '../i18n';
+import SectionHead from '../components/SectionHead.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Whether the same page exists in the other language (drives hreflang + the switch link). */
+  alternate?: boolean;
+  /** Where the language switch should go when there is no translation of this page. */
+  switchHref?: string;
+  type?: 'website' | 'article';
+}
+
+const lang = getLangFromUrl(Astro.url);
+const path = stripLang(Astro.url.pathname);
+const t = ui[lang];
+
+const {
+  title = `${profile.name} · ${profile.title[lang]}`,
+  description = t.meta.description,
+  alternate = true,
+  switchHref,
+  type = 'website',
+} = Astro.props;
+
+const other = alternateLang(lang);
+const site = Astro.site ?? new URL('https://keinan.rf.gd');
+const absolute = (href: string) => new URL(href, site).toString();
+const canonical = absolute(localizePath(path, lang));
+const alternateHref = localizePath(path, other);
+const navLabel = lang === 'id' ? 'Navigasi utama' : 'Primary';
+const onHome = path === '/';
+const onNotes = path === '/blog' || path.startsWith('/blog/');
+const langHref = (target: Lang) => (target === lang ? localizePath(path, target) : switchHref ?? alternateHref);
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={canonical} />
+    <ClientRouter />
+    {
+      alternate && (
+        <>
+          <link rel="alternate" hreflang="id" href={absolute(localizePath(path, 'id'))} />
+          <link rel="alternate" hreflang="en" href={absolute(localizePath(path, 'en'))} />
+          <link rel="alternate" hreflang="x-default" href={absolute(localizePath(path, 'id'))} />
+        </>
+      )
+    }
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'id' ? 'id_ID' : 'en_US'} />
+    <meta property="og:locale:alternate" content={lang === 'id' ? 'en_US' : 'id_ID'} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="/favicon.ico" type="image/x-icon" sizes="16x16 32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <meta name="theme-color" content="#f2f2ec" />
+    <link rel="preload" href="/fonts/advine-pixel.otf" as="font" type="font/otf" crossorigin />
+    <link
+      rel="preload"
+      href="/fonts/departure-mono-regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/instrument-serif-regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script is:inline>
+      // Marks that motion styles may run, so nothing is hidden when scripting is off.
+      document.documentElement.classList.add('js');
+    </script>
+    <style is:global>
+      html {
+        overflow-x: clip;
+      }
+
+      body {
+        overflow-x: clip;
+      }
+    </style>
+    <script is:inline>
+      // Follow the visitor's browser language on first visit, then remember the choice.
+      // Crawlers are skipped so both language trees stay indexable.
+      (function () {
+        try {
+          var path = location.pathname;
+          var isEn = path === '/en' || path.startsWith('/en/');
+          var stored = localStorage.getItem('lang');
+          var ua = navigator.userAgent || '';
+          if (navigator.webdriver || /bot|crawl|spider|slurp|preview|headless|lighthouse/i.test(ua)) return;
+          var language = String(navigator.language || '').toLowerCase();
+          var timeZone = '';
+          try {
+            timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+          } catch (error) {}
+          var looksIndonesian =
+            /^id(\b|-)/.test(language) ||
+            /^Asia\/(Jakarta|Pontianak|Makassar|Jayapura)$/.test(timeZone);
+          var want = stored === 'id' || stored === 'en' ? stored : looksIndonesian ? 'id' : 'en';
+          if ((want === 'en') === isEn) return;
+          localStorage.setItem('lang', want);
+          var base = isEn ? path.replace(/^\/en(?=\/|$)/, '') || '/' : path;
+          var target = want === 'en' && base !== '/en' ? '/en' + (base === '/' ? '/' : base) : base;
+          location.replace(target + location.search + location.hash);
+        } catch (error) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="shell top__inner">
+        <nav class="pills" aria-label={navLabel}>
+          <a
+            class="pill"
+            href={localizePath('/', lang)}
+            aria-current={onHome ? 'page' : undefined}
+          >
+            {t.nav.home}
+          </a>
+          <a
+            class="pill"
+            href={localizePath('/blog', lang)}
+            aria-current={onNotes ? 'page' : undefined}
+          >
+            {t.nav.writing}
+          </a>
+        </nav>
+
+        <nav class="pills pills--lang" aria-label={lang === 'id' ? 'Bahasa' : 'Language'}>
+          <a
+            class="pill"
+            href={langHref('id')}
+            hreflang="id"
+            lang="id"
+            aria-current={lang === 'id' ? 'true' : undefined}
+            data-lang-link
+          >
+            {ui.id.langShort}
+          </a>
+          <a
+            class="pill"
+            href={langHref('en')}
+            hreflang="en"
+            lang="en"
+            aria-current={lang === 'en' ? 'true' : undefined}
+            data-lang-link
+          >
+            {ui.en.langShort}
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="colophon" id="contact">
+      <div class="shell">
+        <SectionHead label={t.nav.contact} icon="contact" />
+
+        <p class="colophon__close">{t.footer.label}</p>
+
+        <a class="colophon__mail u" href={`mailto:${profile.email}`}>{profile.email}</a>
+        <p class="colophon__note">{t.footer.note}</p>
+
+        <ul class="colophon__links mono">
+          <li>
+            <a class="u" href={profile.links.github} target="_blank" rel="noreferrer">GitHub ↗</a>
+          </li>
+          <li>
+            <a class="u" href={profile.links.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>
+          </li>
+          <li>
+            <a class="u" href={profile.links.instagram} target="_blank" rel="noreferrer">Instagram ↗</a>
+          </li>
+        </ul>
+
+        <div class="colophon__meta">
+          <p>© {year} {profile.name}</p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // Three behaviours: remember the chosen language, land on #hash targets,
+      // and reveal each section once. A page swap re-runs them.
+
+      // Keep the remembered language in sync with what the visitor picks.
+      document.addEventListener('click', (event) => {
+        const link = (event.target as HTMLElement | null)?.closest?.('[data-lang-link]');
+        if (!link) return;
+        try {
+          localStorage.setItem('lang', link.getAttribute('hreflang') ?? 'id');
+        } catch (error) {}
+      });
+
+      // Client-side navigation does not scroll to a #hash on its own. Read the hash late:
+      // on a swap the URL changes after astro:page-load, and Astro resets scroll after that.
+      const initHash = () => {
+        window.setTimeout(() => {
+          if (location.hash.length < 2) return;
+          let id = location.hash.slice(1);
+          try {
+            id = decodeURIComponent(id);
+          } catch (error) {}
+          document.getElementById(id)?.scrollIntoView({ block: 'start' });
+        }, 160);
+      };
+
+      // One reveal per section, once, and only when motion is welcome.
+      const initReveal = () => {
+        const items = document.querySelectorAll<HTMLElement>('[data-reveal]:not([data-reveal-bound])');
+        if (!items.length) return;
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const observer =
+          !reduce && 'IntersectionObserver' in window
+            ? new IntersectionObserver(
+                (entries) => {
+                  entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add('is-in');
+                    observer?.unobserve(entry.target);
+                  });
+                },
+                { rootMargin: '0px 0px -8% 0px' },
+              )
+            : null;
+
+        items.forEach((el) => {
+          el.dataset.revealBound = 'true';
+          if (observer) observer.observe(el);
+          else el.classList.add('is-in');
+        });
+      };
+
+      const boot = () => {
+        initHash();
+        initReveal();
+      };
+
+      // astro:page-load covers client-side navigations; the readyState check covers the
+      // first load, where the event can fire before this module is evaluated.
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot, { once: true });
+      } else {
+        boot();
+      }
+      document.addEventListener('astro:page-load', boot);
+    </script>
+  </body>
+</html>

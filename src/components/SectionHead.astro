@@ -1,0 +1,26 @@
+---
+import icons from '../data/section-icons.json';
+
+interface Props {
+  /** The label text, already in the page language. */
+  label: string;
+  /** Real count for the right side; omit when the section has no count. */
+  count?: string;
+  /** Key in section-icons.json. */
+  icon: keyof typeof icons;
+  id?: string;
+}
+
+const { label, count, icon, id } = Astro.props;
+const glyph = icons[icon];
+---
+
+<header class="sec">
+  <h2 class="sec__label mono" id={id}>
+    <svg class="sec__icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={glyph.d} />
+    </svg>
+    {label}
+  </h2>
+  {count && <span class="sec__count mono">{count}</span>}
+</header>

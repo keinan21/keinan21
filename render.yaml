@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: yet-another-portfolio
+    runtime: static
+    branch: main
+    buildCommand: bun install && bun run build
+    staticPublishPath: ./dist
+    autoDeployTrigger: commit
+    previews:
+      generation: off
+    envVars:
+      - key: SITE_URL
+        sync: false

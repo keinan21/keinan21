@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import { render, type CollectionEntry } from 'astro:content';
+import { formatDate, profile } from '../data/cv';
+import { alternateLang, localizePath, ui, type Lang } from '../i18n';
+import { postPath } from '../lib/posts';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  lang: Lang;
+  hasTranslation: boolean;
+}
+
+const { post, lang, hasTranslation } = Astro.props;
+const t = ui[lang];
+const other = alternateLang(lang);
+const { Content } = await render(post);
+
+const otherHref = hasTranslation ? postPath(post, other) : localizePath('/blog/', other);
+---
+
+<Base
+  title={`${post.data.title} · ${profile.name}`}
+  description={post.data.description}
+  alternate={hasTranslation}
+  switchHref={otherHref}
+  type="article"
+>
+  <article class="post" lang={post.data.lang}>
+    <div class="shell shell--article">
+      <header class="post__head">
+        <div class="post__meta mono">
+          <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, lang)}</time>
+          {
+            post.data.tags.length > 0 && (
+              <ul class="post__tags">
+                {post.data.tags.map((tag) => (
+                  <li>#{tag}</li>
+                ))}
+              </ul>
+            )
+          }
+        </div>
+        <h1 class="post__title">{post.data.title}</h1>
+        <p class="post__dek">{post.data.dek ?? post.data.description}</p>
+      </header>
+
+      <div class="post__body prose">
+        <Content />
+      </div>
+
+      <div class="post__foot mono">
+        <a class="back u" href={localizePath('/blog', lang)}>{t.blog.back}</a>
+        {
+          hasTranslation && (
+            <a class="post__alt u" href={otherHref} hreflang={other} lang={other} data-lang-link>
+              {t.blog.alsoIn}
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </article>
+</Base>
