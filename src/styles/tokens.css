@@ -103,6 +103,8 @@
   --section-gap-close: 48px;
   --row-gap: 88px;
   --row-gap-tight: 40px;
+  /* Record lists read as one list, not four islands: work and experience. */
+  --row-gap-list: 40px;
   --rule-hair: 1px;
 
   /* ---------- depth ---------- */
@@ -119,6 +121,7 @@
     --section-gap-close: 32px;
     --row-gap: 80px;
     --row-gap-tight: 40px;
+    --row-gap-list: 40px;
   }
 }
 
@@ -129,5 +132,6 @@
     --section-gap-close: 28px;
     --row-gap: 72px;
     --row-gap-tight: 36px;
+    --row-gap-list: 32px;
   }
 }

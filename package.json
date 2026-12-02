@@ -14,6 +14,7 @@
     "icons": "node scripts/tool-icons.mjs && node scripts/section-icons.mjs"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
     "@studio-freight/lenis": "^1.0.42",
     "aos": "^2.3.4",
     "astro": "^7.3.5",

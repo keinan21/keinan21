@@ -51,8 +51,8 @@ p {
   text-wrap: pretty;
 }
 
-/* The display face: Instrument Serif, set solid so the index title and the
- * hero name share one scale. The hero adds the italic and the pixel canvas. */
+/* The display face: Instrument Serif, set solid. The hero takes the italic;
+ * the index title stays roman. No uppercase, no tracking. */
 .display {
   font-family: var(--font-display);
   font-weight: var(--display-weight);

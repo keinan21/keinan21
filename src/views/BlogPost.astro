@@ -25,6 +25,10 @@ const otherHref = hasTranslation ? postPath(post, other) : localizePath('/blog/'
   alternate={hasTranslation}
   switchHref={otherHref}
   type="article"
+  article={{
+    headline: post.data.title,
+    published: post.data.pubDate,
+  }}
 >
   <article class="post" lang={post.data.lang}>
     <div class="shell shell--article">

@@ -1,9 +1,9 @@
 /* Hallmark · shape: one narrow centred column of labelled record rows · genre: editorial · theme: textmode (by request) · redesign: full
  * hero: bare 106px avatar beside the full name and role, then the summary in paragraph form · nav: two pill groups, pages left, language right · footer: contact register with the page links
- * imagery: the CRT collage shown exactly as the file is, 106px square, no frame or treatment · signature: the full name at 28px, paragraphs at 17px
+ * imagery: the CRT collage shown exactly as the file is, 106px square, no frame or treatment · signature: the full name in Instrument Serif Italic at 40px, paragraphs at 17px
  * texture: none, 1px rules and two paper tones · posture: restrained · contrast: ink 17.14, muted 5.46, signal 6.26 on paper · fold: pass
  * draw: n/a, the user named the direction · built: the project · v3.3.0 */
-/* Hallmark · pre-emit critique: P5 H4 E4 S5 R5 V4 · weakest: E, three faces and a display build; fixed by setting the name in Instrument Serif Italic and pixelating it on a canvas */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R5 V4 · weakest: E, one face had to carry both the name and the prose; fixed by setting the name in Instrument Serif Italic at 40px */
 /* Hallmark · dropped the ASCII portrait, the 76-column pre and its generator · the real PNG carries the portrait untouched */
 /* Hallmark · dropped the wide 1216px sheet and its 51.84px section heads · the page is a 560px column with 11px mono register labels */
 /* Hallmark · dropped the experience and award second sentences · each row carries its first clause only, and the full text stays in cv.ts */
@@ -88,10 +88,10 @@
   min-width: 0;
 }
 
-/* The name keeps its text node: that is the no-JS fallback and what gets read
- * out. The canvas is a decorative overlay drawn from the same string. */
+/* The name: Instrument Serif Italic at 40px, plain text. 22 characters measure
+ * 389px, so it holds one line beside the avatar inside the 560px column, and
+ * the real italic file is declared in tokens.css. */
 .hero__name {
-  position: relative;
   font-family: var(--font-display);
   font-size: var(--text-hero);
   font-style: italic;
@@ -100,23 +100,6 @@
   letter-spacing: 0;
   color: var(--ink);
   min-width: 0;
-}
-
-.hero__name-canvas {
-  display: none;
-  position: absolute;
-  inset: -4px;
-  width: calc(100% + 8px);
-  height: calc(100% + 8px);
-  pointer-events: none;
-}
-
-.hero__name.is-pixelated .hero__name-text {
-  color: transparent;
-}
-
-.hero__name.is-pixelated .hero__name-canvas {
-  display: block;
 }
 
 .hero__role {
@@ -193,6 +176,13 @@
 
 .rows--tight {
   gap: var(--row-gap-tight);
+}
+
+/* Work and experience are record lists: one 40px beat between entries, 32px on
+ * a phone, so four rows read as one list rather than four floating blocks. */
+.rows--work,
+.rows--life {
+  gap: var(--row-gap-list);
 }
 
 .row {

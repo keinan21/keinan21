@@ -1,0 +1,15 @@
+# Cloudflare Pages header rules.
+# Hashed build assets and the font files never change under the same name, so
+# they are cached for a year and marked immutable.
+
+/fonts/*
+  cache-control: public, max-age=31536000, immutable
+
+/_astro/*
+  cache-control: public, max-age=31536000, immutable
+
+/*
+  x-content-type-options: nosniff
+  referrer-policy: strict-origin-when-cross-origin
+  x-frame-options: DENY
+  permissions-policy: camera=(), microphone=(), geolocation=()

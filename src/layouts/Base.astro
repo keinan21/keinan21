@@ -4,7 +4,7 @@ import '../styles/base.css';
 import '../styles/global.css';
 import '../styles/home.css';
 import { ClientRouter } from 'astro:transitions';
-import { profile } from '../data/cv';
+import { education, profile } from '../data/cv';
 import { alternateLang, getLangFromUrl, localizePath, stripLang, ui, type Lang } from '../i18n';
 import SectionHead from '../components/SectionHead.astro';
 
@@ -16,6 +16,12 @@ interface Props {
   /** Where the language switch should go when there is no translation of this page. */
   switchHref?: string;
   type?: 'website' | 'article';
+  /** Present on articles only: drives article meta and the BlogPosting node. */
+  article?: {
+    headline: string;
+    published: Date;
+    modified?: Date;
+  };
 }
 
 const lang = getLangFromUrl(Astro.url);
@@ -28,10 +34,11 @@ const {
   alternate = true,
   switchHref,
   type = 'website',
+  article,
 } = Astro.props;
 
 const other = alternateLang(lang);
-const site = Astro.site ?? new URL('https://keinan.rf.gd');
+const site = Astro.site ?? new URL('https://keinan-portfolio.pages.dev');
 const absolute = (href: string) => new URL(href, site).toString();
 const canonical = absolute(localizePath(path, lang));
 const alternateHref = localizePath(path, other);
@@ -40,6 +47,68 @@ const onHome = path === '/';
 const onNotes = path === '/blog' || path.startsWith('/blog/');
 const langHref = (target: Lang) => (target === lang ? localizePath(path, target) : switchHref ?? alternateHref);
 const year = new Date().getFullYear();
+
+// Social card: one file per language, made absolute for the crawlers.
+const ogImage = absolute(lang === 'id' ? '/og.png' : '/og-en.png');
+const ogImageAlt = `${profile.name} — ${profile.title[lang]}`;
+
+// Structured data. Every fact comes from cv.ts or the page itself; nothing is invented.
+const homeUrl = absolute(localizePath('/', lang));
+const notesUrl = absolute(localizePath('/blog', lang));
+const isArticle = type === 'article' && Boolean(article);
+
+const personNode = {
+  '@type': 'Person',
+  '@id': `${homeUrl}#person`,
+  name: profile.name,
+  url: homeUrl,
+  jobTitle: profile.title[lang],
+  email: profile.email,
+  sameAs: [profile.links.github, profile.links.linkedin, profile.links.instagram],
+  alumniOf: education.map((entry) => ({ '@type': 'CollegeOrUniversity', name: entry.school })),
+};
+
+const breadcrumbItems = [
+  { name: t.nav.home, item: homeUrl },
+  { name: t.nav.writing, item: notesUrl },
+];
+if (isArticle && article) breadcrumbItems.push({ name: article.headline, item: canonical });
+
+const breadcrumbNode = {
+  '@type': 'BreadcrumbList',
+  '@id': `${canonical}#breadcrumb`,
+  itemListElement: breadcrumbItems.map((crumb, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: crumb.name,
+    item: crumb.item,
+  })),
+};
+
+const articleNode =
+  isArticle && article
+    ? {
+        '@type': 'BlogPosting',
+        '@id': `${canonical}#article`,
+        headline: article.headline,
+        description,
+        datePublished: article.published.toISOString(),
+        dateModified: (article.modified ?? article.published).toISOString(),
+        author: { '@type': 'Person', name: profile.name, url: homeUrl },
+        inLanguage: lang,
+        image: ogImage,
+        url: canonical,
+        mainEntityOfPage: canonical,
+      }
+    : null;
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': onHome ? [personNode] : articleNode ? [articleNode, breadcrumbNode] : onNotes ? [breadcrumbNode] : [],
+};
+
+// `<` is escaped so a title can never close the script element early.
+const structuredDataJson = JSON.stringify(structuredData).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
@@ -68,7 +137,26 @@ const year = new Date().getFullYear();
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={lang === 'id' ? 'id_ID' : 'en_US'} />
     <meta property="og:locale:alternate" content={lang === 'id' ? 'en_US' : 'id_ID'} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+    {
+      isArticle && article && (
+        <>
+          <meta property="article:published_time" content={article.published.toISOString()} />
+          <meta
+            property="article:modified_time"
+            content={(article.modified ?? article.published).toISOString()}
+          />
+          <meta property="article:author" content={homeUrl} />
+        </>
+      )
+    }
+    <script type="application/ld+json" set:html={structuredDataJson} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate icon" href="/favicon.ico" type="image/x-icon" sizes="16x16 32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
@@ -83,13 +171,6 @@ const year = new Date().getFullYear();
     <link
       rel="preload"
       href="/fonts/instrument-serif-regular.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/instrument-serif-italic.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -212,9 +293,8 @@ const year = new Date().getFullYear();
     </footer>
 
     <script>
-      // Four behaviours: remember the chosen language, land on #hash targets,
-      // reveal each section once, and pixelate the hero name. A page swap re-runs them.
-      import { initPixelName } from '../scripts/pixel-name';
+      // Three behaviours: remember the chosen language, land on #hash targets,
+      // and reveal each section once. A page swap re-runs them.
 
       // Keep the remembered language in sync with what the visitor picks.
       document.addEventListener('click', (event) => {
@@ -267,7 +347,6 @@ const year = new Date().getFullYear();
       const boot = () => {
         initHash();
         initReveal();
-        initPixelName();
       };
 
       // astro:page-load covers client-side navigations; the readyState check covers the
