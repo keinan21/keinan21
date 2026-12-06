@@ -219,6 +219,15 @@ const structuredDataJson = JSON.stringify(structuredData).replace(/</g, '\\u003c
         } catch (error) {}
       })();
     </script>
+    {/* Umami analytics, served by open-domains.com. Cookieless, and it
+        honours Do Not Track. `is:inline` keeps the snippet byte-for-byte
+        instead of letting Astro bundle it. */}
+    <script
+      is:inline
+      defer
+      src="https://analytics.open-domains.com/script.js"
+      data-website-id="5af461d1-395c-433b-8639-d448429c2dbb"
+    ></script>
   </head>
   <body>
     <header class="top">

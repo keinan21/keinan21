@@ -36,4 +36,4 @@ Computer engineering student in Indonesia. I build web applications and applied 
 
 **elsewhere** — <a href="https://github.com/keinan21">github</a> · <a href="https://www.linkedin.com/in/muhammad-yusuf-sintara-37b383372/">linkedin</a> · <a href="https://instagram.com/keinan_2117">instagram</a> · yusufkerjasintara@gmail.com
 
-<sub>this repo also holds the source of the site above: Astro, bilingual, no analytics.</sub>
+<sub>this repo also holds the source of the site above: Astro, bilingual, static output.</sub>
