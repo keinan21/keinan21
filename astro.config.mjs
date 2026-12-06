@@ -4,11 +4,11 @@ import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
-// `SITE_URL` overrides the origin for a future custom domain; the fallback is
-// the host the site is actually served from, so canonical, hreflang, og:image
-// and the sitemap never point at an origin that does not resolve.
+// `SITE_URL` overrides the origin for another host; the fallback is the host
+// the site is actually served from, so canonical, hreflang, og:image and the
+// sitemap never point at an origin that does not resolve.
 export default defineConfig({
-  site: process.env.SITE_URL ?? 'https://keinan-portfolio.yusufgamesintara.workers.dev',
+  site: process.env.SITE_URL ?? 'https://keinan.is-a-fullstack.dev',
   integrations: [
     react(),
     sitemap({
