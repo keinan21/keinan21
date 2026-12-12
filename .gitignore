@@ -29,3 +29,6 @@ pnpm-debug.log*
 .codex/
 .hallmark/
 .playwright-mcp/
+
+# local drafts (e.g. LinkedIn posts), not part of the site
+drafts/
