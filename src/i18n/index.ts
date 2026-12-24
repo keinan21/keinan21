@@ -71,6 +71,8 @@ export const ui = {
       eyebrow: 'tulisan',
       title: 'Notes',
       intro: 'Tempat saya menaruh yang sedang dipelajari: riset, kode, dan hal-hal yang belum selesai.',
+      description:
+        'Catatan riset, kode, dan proyek Muhammad Yusuf Sintara (Keinan), mahasiswa Teknik Komputer Universitas Diponegoro.',
       empty: 'Belum ada yang terbit.',
       back: '← semua notes',
       alsoIn: 'Juga tersedia dalam bahasa Inggris',
@@ -128,6 +130,8 @@ export const ui = {
       eyebrow: 'writing',
       title: 'Notes',
       intro: 'Where I keep what I am learning: research, code, and things still unfinished.',
+      description:
+        'Notes on research, code, and projects by Muhammad Yusuf Sintara (Keinan), a Computer Engineering student at Universitas Diponegoro.',
       empty: 'Nothing published yet.',
       back: '← all notes',
       alsoIn: 'Also available in Indonesian',

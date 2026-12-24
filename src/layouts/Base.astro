@@ -94,7 +94,7 @@ const articleNode =
         description,
         datePublished: article.published.toISOString(),
         dateModified: (article.modified ?? article.published).toISOString(),
-        author: { '@type': 'Person', name: profile.name, url: homeUrl },
+        author: { '@type': 'Person', '@id': `${homeUrl}#person`, name: profile.name, url: homeUrl },
         inLanguage: lang,
         image: ogImage,
         url: canonical,
