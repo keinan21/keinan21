@@ -3,7 +3,7 @@ import type { APIRoute } from 'astro';
 // Served as an endpoint rather than a file in `public/` so the Sitemap line
 // follows `site` (SITE_URL at build time) instead of a hard-coded host.
 export const GET: APIRoute = ({ site }) => {
-  const origin = site ?? new URL('https://keinan-portfolio.pages.dev');
+  const origin = site ?? new URL('https://keinan.is-a-fullstack.dev');
   const body = [
     'User-agent: *',
     'Allow: /',
